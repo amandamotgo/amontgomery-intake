@@ -5,6 +5,195 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>New Client Intake — Amanda Montgomery Insurance</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+// Store submitted data globally for PDF generation
+let submittedData = {};
+
+function generatePDF(data) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+
+  const teal = [44, 74, 71];
+  const gold = [184, 131, 42];
+  const muted = [107, 126, 124];
+  const black = [30, 45, 44];
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 50;
+  const colW = pageW - margin * 2;
+  let y = 0;
+
+  function checkPage(needed) {
+    if (y + needed > doc.internal.pageSize.getHeight() - 50) {
+      doc.addPage();
+      y = 50;
+    }
+  }
+
+  // Header
+  doc.setFillColor(...teal);
+  doc.rect(0, 0, pageW, 70, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(22);
+  doc.setFont('helvetica', 'italic');
+  doc.text('Amanda Montgomery', pageW / 2, 32, { align: 'center' });
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(212, 160, 78);
+  doc.text('LICENSED HEALTH INSURANCE BROKER · TEXAS', pageW / 2, 48, { align: 'center' });
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(1);
+  doc.line(pageW / 2 - 25, 56, pageW / 2 + 25, 56);
+  doc.setFontSize(9);
+  doc.setTextColor(255,255,255);
+  doc.text('Client Intake & Consent Form', pageW / 2, 64, { align: 'center' });
+
+  y = 90;
+
+  // Date line
+  doc.setFontSize(8);
+  doc.setTextColor(...muted);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Submitted: ${data['CONSENT - Date'] || new Date().toLocaleDateString('en-US')}`, pageW - margin, y, { align: 'right' });
+  y += 20;
+
+  function sectionHeader(title) {
+    checkPage(40);
+    doc.setFillColor(...teal);
+    doc.rect(margin, y, colW, 22, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    doc.text(title, margin + 10, y + 15);
+    y += 30;
+  }
+
+  function fieldRow(label, value) {
+    checkPage(20);
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...muted);
+    doc.text(label + ':', margin, y);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...black);
+    const lines = doc.splitTextToSize(value || '—', colW - 130);
+    doc.text(lines, margin + 130, y);
+    y += Math.max(lines.length * 13, 16);
+  }
+
+  function divider() {
+    checkPage(10);
+    doc.setDrawColor(220, 228, 227);
+    doc.setLineWidth(0.5);
+    doc.line(margin, y, pageW - margin, y);
+    y += 10;
+  }
+
+  // Primary Applicant
+  sectionHeader('PRIMARY APPLICANT');
+  const primaryFields = [
+    'Primary - Name', 'Primary - Date of Birth', 'Primary - ZIP Code',
+    'Primary - Email', 'Primary - Phone', 'Primary - Preferred Contact',
+    'Primary - Coverage Type', 'Primary - Sex', 'Primary - Tobacco User', 'Primary - Pregnant',
+    'Primary - Parent Under 19', 'Primary - Other Coverage',
+    'Primary - Household Members', 'Primary - Annual Income'
+  ];
+  primaryFields.forEach(k => { if (data[k]) fieldRow(k.replace('Primary - ', ''), data[k]); });
+  y += 8;
+
+  // Spouse
+  if (data['Spouse - Name']) {
+    sectionHeader('SPOUSE / PARTNER');
+    ['Spouse - Name','Spouse - Date of Birth','Spouse - Sex','Spouse - Tobacco User','Spouse - Other Coverage']
+      .forEach(k => { if (data[k]) fieldRow(k.replace('Spouse - ', ''), data[k]); });
+    y += 8;
+  }
+
+  // Dependents
+  let depIndex = 1;
+  while (data[`Dependent ${depIndex} - Name`]) {
+    sectionHeader(`DEPENDENT ${depIndex}`);
+    [`Dependent ${depIndex} - Name`, `Dependent ${depIndex} - Date of Birth`,
+     `Dependent ${depIndex} - Sex`, `Dependent ${depIndex} - Relationship`,
+     `Dependent ${depIndex} - Tobacco User`]
+      .forEach(k => { if (data[k]) fieldRow(k.replace(`Dependent ${depIndex} - `, ''), data[k]); });
+    y += 8;
+    depIndex++;
+  }
+
+  // Medications
+  let medIndex = 1;
+  let hasMeds = false;
+  while (data[`Medication ${medIndex} - Name`]) {
+    if (!hasMeds) { sectionHeader('CURRENT MEDICATIONS'); hasMeds = true; }
+    fieldRow(`Medication ${medIndex}`, `${data[`Medication ${medIndex} - Name`]} | ${data[`Medication ${medIndex} - Dosage`] || '—'} | Cost: ${data[`Medication ${medIndex} - Monthly Cost`] || '—'}`);
+    divider();
+    medIndex++;
+  }
+  if (hasMeds) y += 4;
+
+  // Providers
+  let provIndex = 1;
+  let hasProvs = false;
+  while (data[`Provider ${provIndex} - Name`]) {
+    if (!hasProvs) { sectionHeader('PRIMARY CARE PROVIDERS'); hasProvs = true; }
+    fieldRow(`Provider ${provIndex}`, `${data[`Provider ${provIndex} - Name`]} — ${data[`Provider ${provIndex} - Specialty`] || '—'}`);
+    provIndex++;
+  }
+  if (hasProvs) y += 8;
+
+  // Additional interests & comments
+  if (data['Additional Interests'] || data['Additional Comments']) {
+    sectionHeader('ADDITIONAL INFORMATION');
+    if (data['Additional Interests']) fieldRow('Coverage Interests', data['Additional Interests']);
+    if (data['Additional Comments']) fieldRow('Comments', data['Additional Comments']);
+    y += 8;
+  }
+
+  // Consent section
+  checkPage(160);
+  sectionHeader(consentLabel);
+
+  doc.setFontSize(8);
+  doc.setTextColor(...muted);
+  doc.setFont('helvetica', 'normal');
+  const isMedicarePDF = (data['Primary - Coverage Type'] === 'Medicare');
+  const consentLabel = isMedicarePDF ? 'MEDICARE AGENT CONSENT' : 'ACA / MARKETPLACE AGENT CONSENT';
+  const consentText = isMedicarePDF
+    ? `I, ${data['CONSENT - Electronic Signature'] || data['Primary - Name'] || ''}, authorize Amanda Montgomery (Agent/Broker, NPN: 21391594) to act as my authorized representative in connection with my Medicare coverage. I authorize my Agent to: access my Medicare information including eligibility and enrollment status; assist me in comparing and selecting Medicare Advantage, Medicare Supplement (Medigap), and/or Medicare Part D Prescription Drug Plans; submit enrollment applications on my behalf; communicate with Medicare and plan carriers regarding my coverage; and provide ongoing service and enrollment assistance as needed. I understand that my Agent is not affiliated with the federal Medicare program or CMS. I understand that my consent remains in effect until I revoke it, and I may revoke or modify this authorization at any time by contacting my Agent.`
+    : `I, ${data['CONSENT - Electronic Signature'] || data['Primary - Name'] || ''}, give my permission to Amanda Montgomery ("Agent") to serve as the health insurance Agent or broker for myself and my entire household, if applicable, for purposes of enrollment in a Qualified Health Plan offered on the Federally Facilitated Marketplace or State Based Exchange (SBE). By consenting to this agreement, I authorize the above-mentioned Agent to view and use the confidential information provided by me in writing, electronically, or by phone only for the following purposes: searching for an existing Marketplace or SBE application; completing an application for eligibility and enrollment; providing ongoing account maintenance; and responding to inquiries from the Marketplace or SBE regarding my application. I understand that my consent remains in effect until I revoke it.`;
+  const consentLines = doc.splitTextToSize(consentText, colW);
+  doc.text(consentLines, margin, y);
+  y += consentLines.length * 12 + 14;
+
+  fieldRow('Agent Name', 'Amanda Montgomery');
+  fieldRow('Agent NPN', '21391594');
+  fieldRow('Agent Phone', '(346) 577-4391');
+  y += 6;
+  divider();
+
+  fieldRow('Electronic Signature', data['CONSENT - Electronic Signature'] || '—');
+  fieldRow('Date Signed', data['CONSENT - Date'] || '—');
+  fieldRow('Consent Agreed', data['CONSENT - Agreed'] || '—');
+
+  // Footer
+  const footerY = doc.internal.pageSize.getHeight() - 28;
+  doc.setDrawColor(...teal);
+  doc.setLineWidth(0.5);
+  doc.line(margin, footerY - 6, pageW - margin, footerY - 6);
+  doc.setFontSize(7.5);
+  doc.setTextColor(...muted);
+  doc.text('A. Montgomery Insurance · amandamotgo@gmail.com · (346) 577-4391 · amontgomery-insurance.square.site', pageW / 2, footerY, { align: 'center' });
+
+  return doc;
+}
+
+function downloadPDF() {
+  const doc = generatePDF(submittedData);
+  const clientName = submittedData['Primary - Name'] || 'Client';
+  doc.save(`${clientName.replace(/\s+/g, '_')}_Intake_Consent.pdf`);
+}
+
+</script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -464,7 +653,7 @@
     </div>
     <div class="privacy-note" style="margin-top:10px; border-left-color: var(--teal); background:#eef2f8;">
       <span class="lock">📋</span>
-      <span><strong>Action needed — Consent Form:</strong> Please look out for a separate consent form sent to you via email or text through <strong>Health Sherpa</strong>. Completing it promptly authorizes me to search the marketplace on your behalf and access your best available plan options.</span>
+      <span><strong>Action needed — Consent Required:</strong> Before I can compliantly run your quote, I need your signed authorization. You can complete it quickly right here — just fill out your information below and you'll be prompted to review and sign before submitting. If you prefer to skip it here, I'll send a separate consent form to you via <strong>Health Sherpa</strong> by email or text, which must be completed before I can move forward on your quote. Either way works, but completing it here is the fastest path to getting your options!</span>
     </div>
   </div>
 
@@ -490,6 +679,35 @@
         <div class="field">
           <label>ZIP Code <span class="req">*</span></label>
           <input type="text" id="p_zip" placeholder="e.g. 77001" maxlength="5">
+        </div>
+
+        <div class="field">
+          <label>Email Address <span class="req">*</span></label>
+          <input type="text" id="p_email" placeholder="e.g. jane@email.com">
+        </div>
+
+        <div class="field">
+          <label>Phone Number</label>
+          <input type="text" id="p_phone" placeholder="e.g. (346) 555-0100">
+        </div>
+
+        <div class="field full">
+          <label>Preferred Method of Contact <span class="req">*</span></label>
+          <div class="radio-group">
+            <div class="radio-btn"><input type="radio" name="p_contact" id="p_con_text" value="Text"><label for="p_con_text">Text</label></div>
+            <div class="radio-btn"><input type="radio" name="p_contact" id="p_con_email" value="Email"><label for="p_con_email">Email</label></div>
+            <div class="radio-btn"><input type="radio" name="p_contact" id="p_con_phone" value="Phone Call"><label for="p_con_phone">Phone Call</label></div>
+            <div class="radio-btn"><input type="radio" name="p_contact" id="p_con_any" value="Any"><label for="p_con_any">Any</label></div>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label>Coverage Type Needed <span class="req">*</span></label>
+          <div class="radio-group">
+            <div class="radio-btn"><input type="radio" name="p_coverage_type" id="p_cov_aca" value="ACA / Marketplace"><label for="p_cov_aca">ACA / Marketplace</label></div>
+            <div class="radio-btn"><input type="radio" name="p_coverage_type" id="p_cov_medicare" value="Medicare"><label for="p_cov_medicare">Medicare</label></div>
+            <div class="radio-btn"><input type="radio" name="p_coverage_type" id="p_cov_unsure" value="Not Sure"><label for="p_cov_unsure">Not Sure</label></div>
+          </div>
         </div>
 
         <div class="field">
@@ -683,7 +901,7 @@
 
   <!-- ACTIONS -->
   <div class="actions-row" id="action-row">
-    <button class="btn-primary" onclick="submitForm()">✉ Send My Information to Amanda</button>
+    <button class="btn-primary" onclick="goToConsent()">Next: Review &amp; Sign Consent →</button>
     <button class="btn-secondary" onclick="window.print()">🖨 Save a Copy</button>
   </div>
 
@@ -693,6 +911,56 @@
     <h2>You're all set!</h2>
     <p>Your information has been sent to Amanda. She'll review your details and reach out with your personalized plan options shortly.<br><br>
     In the meantime, feel free to call or text at <strong>(346) 577-4391</strong> if you have any questions.</p>
+    <button class="btn-primary" id="pdf-download-btn" onclick="downloadPDF()" style="margin-top:20px; max-width:320px;">⬇ Download Your Copy (PDF)</button>
+    <p style="font-size:0.8rem; color:var(--muted); margin-top:10px;">Save this for your records — it includes your intake information and signed consent.</p>
+  </div>
+
+
+  <!-- CONSENT PAGE -->
+  <div id="consent-page" style="display:none;">
+
+    <div class="section-card" style="margin-top:24px;">
+      <div class="section-header">
+        <h2>Marketplace Agent Consent Form</h2>
+        <span class="section-badge">Required</span>
+      </div>
+      <div class="section-body">
+
+        <p style="font-size:0.93rem; color:var(--muted); line-height:1.75; margin-bottom:20px;">
+          Please read the following authorization carefully. By signing below, you are granting Amanda Montgomery permission to act as your licensed agent on the Health Insurance Marketplace.
+        </p>
+
+        <div id="consent-type-badge" style="display:inline-block; background:var(--teal); color:white; font-size:0.75rem; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; padding:4px 12px; border-radius:20px; margin-bottom:16px;"></div>
+        <div id="consent-text-box" style="background:#f0f5f4; border-radius:8px; padding:20px 22px; font-size:0.88rem; line-height:1.85; color:var(--text); margin-bottom:24px;">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <div class="field-grid">
+          <div class="field full">
+            <label>Electronic Signature <span class="req">*</span></label>
+            <p style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Type your full name exactly as it appears on your application to sign electronically and confirm your consent.</p>
+            <input type="text" id="consent-sig" placeholder="Type your full name here">
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="text" id="consent-date" readonly style="background:#f7f7f5; color:var(--muted);">
+          </div>
+        </div>
+
+        <label class="checkbox-row" style="margin-top:20px;">
+          <input type="checkbox" id="consent-agree">
+          <span class="checkbox-box"></span>
+          <span class="checkbox-label" style="font-size:0.88rem;">I have read and agree to the terms of this consent authorization.</span>
+        </label>
+
+      </div>
+    </div>
+
+    <div class="actions-row" id="consent-action-row">
+      <button class="btn-primary" onclick="submitAll()">✉ Submit Intake &amp; Consent to Amanda</button>
+      <button class="btn-secondary" onclick="backToForm()">← Back</button>
+    </div>
+
   </div>
 
   <!-- FOOTER -->
