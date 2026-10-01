@@ -2,388 +2,95 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>New Client Intake — Amanda Montgomery Insurance</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --teal:    #2C4A47;
-    --teal-lt: #3a5e5a;
-    --gold:    #B8832A;
-    --gold-lt: #d4a04e;
-    --cream:   #FAFAF8;
-    --white:   #ffffff;
-    --text:    #1e2d2c;
-    --muted:   #6b7e7c;
-    --border:  #dde4e3;
-    --focus:   #B8832A;
+    --teal: #2C4A47; --teal-lt: #3a5e5a; --gold: #B8832A; --gold-lt: #d4a04e;
+    --cream: #FAFAF8; --white: #ffffff; --text: #1e2d2c; --muted: #6b7e7c; --border: #dde4e3;
   }
-
-  body {
-    font-family: 'Inter', sans-serif;
-    background: var(--cream);
-    color: var(--text);
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  /* ── HEADER ── */
-  .header {
-    background: var(--teal);
-    padding: 28px 40px 24px;
-    text-align: center;
-  }
-  .header-name {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 2.6rem;
-    color: var(--white);
-    letter-spacing: 0.5px;
-    line-height: 1.1;
-  }
-  .header-title {
-    font-family: 'Inter', sans-serif;
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: var(--gold-lt);
-    margin-top: 6px;
-  }
-  .header-divider {
-    width: 40px;
-    height: 1.5px;
-    background: var(--gold);
-    margin: 14px auto 0;
-  }
-
-  /* ── INTRO BAND ── */
-  .intro-band {
-    background: var(--white);
-    border-bottom: 1px solid var(--border);
-    padding: 28px 40px;
-    max-width: 760px;
-    margin: 0 auto;
-  }
-  .intro-band p {
-    color: var(--muted);
-    font-size: 0.93rem;
-    line-height: 1.75;
-  }
+  body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--text); font-size: 15px; line-height: 1.6; }
+  .header { background: var(--teal); padding: 28px 40px 24px; text-align: center; }
+  .header-name { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400; font-size: 2.6rem; color: var(--white); letter-spacing: 0.5px; line-height: 1.1; }
+  .header-title { font-size: 0.72rem; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-lt); margin-top: 6px; }
+  .header-divider { width: 40px; height: 1.5px; background: var(--gold); margin: 14px auto 0; }
+  .container { max-width: 760px; margin: 0 auto; padding: 0 0 60px; }
+  .intro-band { background: var(--white); border-bottom: 1px solid var(--border); padding: 28px 40px; }
+  .intro-band p { color: var(--muted); font-size: 0.93rem; line-height: 1.75; }
   .intro-band strong { color: var(--teal); font-weight: 600; }
-
-  .privacy-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    background: #f0f5f4;
-    border-left: 3px solid var(--gold);
-    padding: 12px 16px;
-    border-radius: 0 6px 6px 0;
-    margin-top: 16px;
-    font-size: 0.87rem;
-    color: var(--teal);
-  }
-  .privacy-note .lock { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
-
-  /* ── MAIN CONTAINER ── */
-  .container {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 0 0 60px;
-  }
-
-  /* ── SECTION CARD ── */
-  .section-card {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin: 24px 40px 0;
-    overflow: hidden;
-  }
-  .section-header {
-    background: var(--teal);
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .section-header h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--white);
-    letter-spacing: 0.2px;
-  }
-  .section-badge {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--gold-lt);
-    background: rgba(255,255,255,0.1);
-    padding: 2px 8px;
-    border-radius: 20px;
-    margin-left: auto;
-  }
-
-  .section-body {
-    padding: 24px;
-  }
-
-  /* ── FIELD GRID ── */
-  .field-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px 20px;
-  }
+  .notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 14px; font-size: 0.87rem; color: var(--teal); }
+  .notice-gold { background: #fdf7ee; border-left: 3px solid var(--gold); }
+  .notice-teal { background: #eef2f8; border-left: 3px solid var(--teal); }
+  .notice-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+  .section-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin: 24px 40px 0; overflow: hidden; }
+  .section-header { background: var(--teal); padding: 14px 24px; display: flex; align-items: center; gap: 10px; }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; color: var(--white); }
+  .section-badge { font-size: 0.68rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-lt); background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 20px; margin-left: auto; }
+  .section-body { padding: 24px; }
+  .section-note { font-size: 0.83rem; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
   .field-grid .full { grid-column: 1 / -1; }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.8px; color: var(--muted); }
   label .req { color: var(--gold); margin-left: 2px; }
-
-  input[type="text"],
-  input[type="date"],
-  input[type="number"],
-  select,
-  textarea {
-    width: 100%;
-    padding: 10px 13px;
-    border: 1.5px solid var(--border);
-    border-radius: 7px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.92rem;
-    color: var(--text);
-    background: var(--white);
-    transition: border-color 0.15s, box-shadow 0.15s;
-    appearance: none;
-    -webkit-appearance: none;
+  input[type="text"], input[type="date"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 7px;
+    font-family: 'Inter', sans-serif; font-size: 0.92rem; color: var(--text); background: var(--white);
+    transition: border-color 0.15s, box-shadow 0.15s; appearance: none; -webkit-appearance: none;
   }
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(184,131,42,0.12);
-  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,131,42,0.12); }
   input::placeholder, textarea::placeholder { color: #b0bcbb; }
-
   select {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7e7c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 13px center;
-    padding-right: 34px;
-    cursor: pointer;
+    background-repeat: no-repeat; background-position: right 13px center; padding-right: 34px; cursor: pointer;
   }
-
-  /* ── RADIO / YES-NO ── */
-  .radio-group {
-    display: flex;
-    gap: 10px;
-  }
-  .radio-btn {
-    flex: 1;
-    position: relative;
-  }
-  .radio-btn input[type="radio"] {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
-  .radio-btn label {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-    border: 1.5px solid var(--border);
-    border-radius: 7px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.3px;
-    text-transform: none;
-    color: var(--muted);
-    background: var(--white);
-    transition: all 0.15s;
-    text-align: center;
-  }
-  .radio-btn input[type="radio"]:checked + label {
-    border-color: var(--teal);
-    background: var(--teal);
-    color: var(--white);
-  }
+  .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .radio-btn { flex: 1; min-width: 60px; position: relative; }
+  .radio-btn input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .radio-btn label { display: flex; align-items: center; justify-content: center; padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 7px; cursor: pointer; font-size: 0.84rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); background: var(--white); transition: all 0.15s; text-align: center; }
+  .radio-btn input[type="radio"]:checked + label { border-color: var(--teal); background: var(--teal); color: var(--white); }
   .radio-btn label:hover { border-color: var(--teal); color: var(--teal); }
-
-  /* ── DEPENDENT CARD ── */
-  .dependent-item {
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 18px;
-    margin-bottom: 14px;
-    position: relative;
-  }
-  .dependent-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 14px;
-  }
-  .remove-btn {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    border-radius: 5px;
-    padding: 3px 9px;
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
+  .checkbox-row { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; user-select: none; margin-bottom: 10px; }
+  .checkbox-row input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .checkbox-box { width: 20px; height: 20px; min-width: 20px; border: 1.5px solid var(--border); border-radius: 5px; background: var(--white); display: flex; align-items: center; justify-content: center; transition: all 0.15s; margin-top: 2px; }
+  .checkbox-row input[type="checkbox"]:checked + .checkbox-box { background: var(--teal); border-color: var(--teal); }
+  .checkbox-row input[type="checkbox"]:checked + .checkbox-box::after { content: "✓"; color: white; font-size: 0.78rem; font-weight: 700; }
+  .checkbox-label { font-size: 0.92rem; font-weight: 500; color: var(--text); line-height: 1.5; }
+  .list-item { border: 1.5px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; position: relative; background: var(--cream); }
+  .list-item-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .dependent-item { border: 1.5px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 14px; position: relative; }
+  .dependent-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+  .remove-btn { position: absolute; top: 12px; right: 12px; background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 5px; padding: 3px 9px; font-size: 0.76rem; cursor: pointer; transition: all 0.15s; font-family: 'Inter', sans-serif; }
   .remove-btn:hover { border-color: #c0392b; color: #c0392b; }
-
-  .add-btn {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 4px;
-    background: none;
-    border: 1.5px dashed var(--border);
-    color: var(--teal);
-    border-radius: 8px;
-    padding: 11px 18px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-    width: 100%;
-    justify-content: center;
-    transition: all 0.15s;
-    font-family: 'Inter', sans-serif;
-  }
+  .add-btn { display: flex; align-items: center; gap: 7px; margin-top: 4px; background: none; border: 1.5px dashed var(--border); color: var(--teal); border-radius: 8px; padding: 11px 18px; font-size: 0.88rem; font-weight: 600; cursor: pointer; width: 100%; justify-content: center; transition: all 0.15s; font-family: 'Inter', sans-serif; }
   .add-btn:hover { border-color: var(--gold); color: var(--gold); background: #fdf7ee; }
-
-  /* ── SECTION DIVIDER ── */
-  .section-note {
-    font-size: 0.83rem;
-    color: var(--muted);
-    margin-bottom: 18px;
-    line-height: 1.5;
-  }
-
-  /* ── ACTIONS ── */
-  .actions-row {
-    display: flex;
-    gap: 12px;
-    margin: 28px 40px 0;
-    flex-wrap: wrap;
-  }
-  .btn-primary {
-    flex: 1;
-    background: var(--teal);
-    color: var(--white);
-    border: none;
-    border-radius: 8px;
-    padding: 15px 24px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
-    letter-spacing: 0.3px;
-  }
+  .actions-row { display: flex; gap: 12px; margin: 28px 40px 0; flex-wrap: wrap; }
+  .btn-primary { flex: 1; background: var(--teal); color: var(--white); border: none; border-radius: 8px; padding: 15px 24px; font-family: 'Inter', sans-serif; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s; letter-spacing: 0.3px; }
   .btn-primary:hover { background: var(--teal-lt); transform: translateY(-1px); }
-
-  .btn-secondary {
-    background: var(--white);
-    color: var(--teal);
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 15px 20px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: var(--white); color: var(--teal); border: 1.5px solid var(--border); border-radius: 8px; padding: 15px 20px; font-family: 'Inter', sans-serif; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
   .btn-secondary:hover { border-color: var(--teal); background: #f0f5f4; }
-
-  /* ── THANK YOU ── */
-  .thankyou {
-    display: none;
-    text-align: center;
-    padding: 48px 40px;
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin: 24px 40px 0;
-  }
-  .thankyou .check {
-    width: 56px;
-    height: 56px;
-    background: var(--teal);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 18px;
-    font-size: 1.5rem;
-  }
-  .thankyou h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.5rem;
-    color: var(--teal);
-    margin-bottom: 10px;
-  }
+  .thankyou { display: none; text-align: center; padding: 48px 40px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin: 24px 40px 0; }
+  .thankyou .check { width: 56px; height: 56px; background: var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 1.5rem; color: white; }
+  .thankyou h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--teal); margin-bottom: 10px; }
   .thankyou p { color: var(--muted); font-size: 0.93rem; line-height: 1.7; }
-
-  /* ── FOOTER ── */
-  .footer {
-    text-align: center;
-    padding: 24px 40px 0;
-    color: var(--muted);
-    font-size: 0.8rem;
-    line-height: 1.7;
-  }
+  .footer { text-align: center; padding: 28px 40px 0; color: var(--muted); font-size: 0.8rem; line-height: 1.7; }
   .footer a { color: var(--gold); text-decoration: none; }
-
-  /* ── RESPONSIVE ── */
   @media (max-width: 600px) {
-    .header { padding: 22px 20px 18px; }
-    .header-name { font-size: 2rem; }
+    .header { padding: 22px 20px 18px; } .header-name { font-size: 2rem; }
     .intro-band, .section-card, .actions-row, .thankyou, .footer { margin-left: 16px; margin-right: 16px; }
-    .section-body { padding: 18px; }
-    .field-grid { grid-template-columns: 1fr; }
-    .field-grid .full { grid-column: 1; }
-    .actions-row { flex-direction: column; }
+    .section-body { padding: 18px; } .field-grid { grid-template-columns: 1fr; }
+    .field-grid .full { grid-column: 1; } .actions-row { flex-direction: column; }
     .btn-primary, .btn-secondary { width: 100%; }
   }
-
-  @media print {
-    body { background: white; }
-    .actions-row, .add-btn, .remove-btn { display: none !important; }
-  }
+  @media print { body { background: white; } .actions-row, .add-btn, .remove-btn { display: none !important; } }
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
 <header class="header">
   <div class="header-name">Amanda Montgomery</div>
   <div class="header-title">Licensed Health Insurance Broker · Texas</div>
@@ -391,160 +98,151 @@
 </header>
 
 <div class="container">
-
-  <!-- INTRO -->
   <div class="intro-band">
-    <p>
-      Thank you for reaching out — I'm glad you're here! To make sure I find you the best coverage options and check for any savings you may qualify for, I'll need a few details about your household. This usually takes <strong>less than 5 minutes</strong> to fill out, and I'll take it from there.
-    </p>
+    <p>Thank you for reaching out — I'm glad you're here! To find you the best coverage options and check for any savings you may qualify for, I need a few details about your household. This usually takes <strong>less than 5 minutes</strong>, and I'll take it from there.</p>
     <p style="margin-top:10px;">Once I receive your information, I'll prepare your personalized quote and reach out with your plan options.</p>
-    <div class="privacy-note">
-      <span class="lock">🔒</span>
-      <span><strong>Privacy reminder:</strong> Please do <em>not</em> include Social Security numbers, immigration documents, or other sensitive ID information here. We'll handle anything like that securely when we speak.</span>
+    <div class="notice notice-gold">
+      <span class="notice-icon">🔒</span>
+      <span><strong>Privacy reminder:</strong> Please do <em>not</em> include Social Security numbers, immigration documents, or other sensitive ID information here. We'll handle those securely when we speak.</span>
+    </div>
+    <div class="notice notice-teal">
+      <span class="notice-icon">📋</span>
+      <span><strong>Two quick steps to get your quote:</strong> First, complete this intake form so I have everything I need to search for your best options. Then you'll be directed to sign a short consent form — required before I can compliantly run your quote on the Marketplace. It only takes a minute and you can do both right now!</span>
     </div>
   </div>
 
   <!-- PRIMARY APPLICANT -->
   <div class="section-card">
-    <div class="section-header">
-      <h2>Primary Applicant</h2>
-      <span class="section-badge">Required</span>
-    </div>
+    <div class="section-header"><h2>Primary Applicant</h2><span class="section-badge">Required</span></div>
     <div class="section-body">
       <div class="field-grid">
-
+        <div class="field full"><label>Full Name <span class="req">*</span></label><input type="text" id="p_name" placeholder="First and last name" autocomplete="name"></div>
+        <div class="field"><label>Date of Birth <span class="req">*</span></label><input type="date" id="p_dob"></div>
+        <div class="field"><label>ZIP Code <span class="req">*</span></label><input type="text" id="p_zip" placeholder="e.g. 77001" maxlength="5"></div>
+        <div class="field"><label>Email Address <span class="req">*</span></label><input type="text" id="p_email" placeholder="e.g. jane@email.com"></div>
+        <div class="field"><label>Phone Number</label><input type="text" id="p_phone" placeholder="e.g. (346) 555-0100"></div>
         <div class="field full">
-          <label>Full Name <span class="req">*</span></label>
-          <input type="text" id="p_name" placeholder="First and last name" autocomplete="name">
+          <label>Preferred Method of Contact <span class="req">*</span></label>
+          <div class="radio-group">
+            <div class="radio-btn"><input type="radio" name="p_contact" id="p_con_text" value="Text"><label for="p_con_text">Text</label></div>
+            <div class="radio-btn"><input type="radio" name="p_contact" id="p_con_email" value="Email"><label for="p_con_email">Email</label></div>
+            <div class="radio-btn"><input type="radio" name="p_contact" id="p_con_phone" value="Phone Call"><label for="p_con_phone">Phone Call</label></div>
+            <div class="radio-btn"><input type="radio" name="p_contact" id="p_con_any" value="Any"><label for="p_con_any">Any</label></div>
+          </div>
         </div>
-
-        <div class="field">
-          <label>Date of Birth <span class="req">*</span></label>
-          <input type="date" id="p_dob">
+        <div class="field full">
+          <label>Coverage Type Needed <span class="req">*</span></label>
+          <div class="radio-group">
+            <div class="radio-btn"><input type="radio" name="p_coverage_type" id="p_cov_aca" value="ACA / Marketplace"><label for="p_cov_aca">ACA / Marketplace</label></div>
+            <div class="radio-btn"><input type="radio" name="p_coverage_type" id="p_cov_medicare" value="Medicare"><label for="p_cov_medicare">Medicare</label></div>
+            <div class="radio-btn"><input type="radio" name="p_coverage_type" id="p_cov_unsure" value="Not Sure"><label for="p_cov_unsure">Not Sure</label></div>
+          </div>
         </div>
-
-        <div class="field">
-          <label>ZIP Code <span class="req">*</span></label>
-          <input type="text" id="p_zip" placeholder="e.g. 77001" maxlength="5">
-        </div>
-
-        <div class="field">
-          <label>Sex <span class="req">*</span></label>
-          <select id="p_sex">
-            <option value="">Select…</option>
-            <option>Male</option>
-            <option>Female</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Tobacco User? <span class="req">*</span></label>
+        <div class="field"><label>Sex <span class="req">*</span></label><select id="p_sex"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
+        <div class="field"><label>Tobacco User? <span class="req">*</span></label>
           <div class="radio-group">
             <div class="radio-btn"><input type="radio" name="p_tobacco" id="p_tob_y" value="Yes"><label for="p_tob_y">Yes</label></div>
             <div class="radio-btn"><input type="radio" name="p_tobacco" id="p_tob_n" value="No"><label for="p_tob_n">No</label></div>
           </div>
         </div>
-
-        <div class="field">
-          <label>Currently Pregnant?</label>
+        <div class="field"><label>Currently Pregnant?</label>
           <div class="radio-group">
             <div class="radio-btn"><input type="radio" name="p_preg" id="p_preg_y" value="Yes"><label for="p_preg_y">Yes</label></div>
             <div class="radio-btn"><input type="radio" name="p_preg" id="p_preg_n" value="No"><label for="p_preg_n">No</label></div>
             <div class="radio-btn"><input type="radio" name="p_preg" id="p_preg_na" value="N/A"><label for="p_preg_na">N/A</label></div>
           </div>
         </div>
-
-        <div class="field">
-          <label>Parent of a Child Under 19?</label>
+        <div class="field"><label>Parent of a Child Under 19?</label>
           <div class="radio-group">
             <div class="radio-btn"><input type="radio" name="p_parent" id="p_par_y" value="Yes"><label for="p_par_y">Yes</label></div>
             <div class="radio-btn"><input type="radio" name="p_parent" id="p_par_n" value="No"><label for="p_par_n">No</label></div>
           </div>
         </div>
-
-        <div class="field">
-          <label>Eligible for / Enrolled in Other Coverage?</label>
+        <div class="field"><label>Eligible for / Enrolled in Other Coverage?</label>
           <div class="radio-group">
             <div class="radio-btn"><input type="radio" name="p_other" id="p_oth_y" value="Yes"><label for="p_oth_y">Yes</label></div>
             <div class="radio-btn"><input type="radio" name="p_other" id="p_oth_n" value="No"><label for="p_oth_n">No</label></div>
           </div>
         </div>
-
-        <div class="field">
-          <label>Total Household Members <span class="req">*</span></label>
-          <input type="number" id="p_household" min="1" max="20" placeholder="e.g. 3">
-        </div>
-
-        <div class="field">
-          <label>Estimated 2026 Household Income <span class="req">*</span></label>
-          <input type="text" id="p_income" placeholder="e.g. $48,000">
-        </div>
-
+        <div class="field"><label>Total Household Members <span class="req">*</span></label><input type="number" id="p_household" min="1" max="20" placeholder="e.g. 3"></div>
+        <div class="field"><label>Estimated Annual Household Income <span class="req">*</span></label><input type="text" id="p_income" placeholder="e.g. $48,000"></div>
       </div>
     </div>
   </div>
 
   <!-- SPOUSE -->
   <div class="section-card">
-    <div class="section-header">
-      <h2>Spouse / Partner</h2>
-      <span class="section-badge">If Applying</span>
-    </div>
+    <div class="section-header"><h2>Spouse / Partner</h2><span class="section-badge">If Applying</span></div>
     <div class="section-body">
       <p class="section-note">Leave this section blank if your spouse or partner is not applying for coverage with you.</p>
       <div class="field-grid">
-
-        <div class="field full">
-          <label>Full Name</label>
-          <input type="text" id="s_name" placeholder="First and last name">
-        </div>
-
-        <div class="field">
-          <label>Date of Birth</label>
-          <input type="date" id="s_dob">
-        </div>
-
-        <div class="field">
-          <label>Sex</label>
-          <select id="s_sex">
-            <option value="">Select…</option>
-            <option>Male</option>
-            <option>Female</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Tobacco User?</label>
+        <div class="field full"><label>Full Name</label><input type="text" id="s_name" placeholder="First and last name"></div>
+        <div class="field"><label>Date of Birth</label><input type="date" id="s_dob"></div>
+        <div class="field"><label>Sex</label><select id="s_sex"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
+        <div class="field"><label>Tobacco User?</label>
           <div class="radio-group">
             <div class="radio-btn"><input type="radio" name="s_tobacco" id="s_tob_y" value="Yes"><label for="s_tob_y">Yes</label></div>
             <div class="radio-btn"><input type="radio" name="s_tobacco" id="s_tob_n" value="No"><label for="s_tob_n">No</label></div>
           </div>
         </div>
-
-        <div class="field">
-          <label>Eligible for / Enrolled in Other Coverage?</label>
+        <div class="field"><label>Eligible for / Enrolled in Other Coverage?</label>
           <div class="radio-group">
             <div class="radio-btn"><input type="radio" name="s_other" id="s_oth_y" value="Yes"><label for="s_oth_y">Yes</label></div>
             <div class="radio-btn"><input type="radio" name="s_other" id="s_oth_n" value="No"><label for="s_oth_n">No</label></div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
 
   <!-- DEPENDENTS -->
   <div class="section-card">
-    <div class="section-header">
-      <h2>Dependents</h2>
-      <span class="section-badge">If Applicable</span>
-    </div>
+    <div class="section-header"><h2>Dependents</h2><span class="section-badge">If Applicable</span></div>
     <div class="section-body">
-      <p class="section-note">Add each dependent you'd like to include on the plan — children, other family members, or anyone else in your household applying for coverage.</p>
+      <p class="section-note">Add each dependent you'd like to include on the plan.</p>
       <div id="dependents-list"></div>
-      <button class="add-btn" onclick="addDependent()">
-        <span style="font-size:1.1rem;">+</span> Add a Dependent
-      </button>
+      <button class="add-btn" onclick="addDependent()"><span style="font-size:1.1rem;">+</span> Add a Dependent</button>
+    </div>
+  </div>
+
+  <!-- MEDICATIONS -->
+  <div class="section-card">
+    <div class="section-header"><h2>Current Medications</h2><span class="section-badge">Optional</span></div>
+    <div class="section-body">
+      <p class="section-note">Listing your medications helps me find a plan with the best drug coverage for you. Include any monthly out-of-pocket cost if you know it.</p>
+      <div id="medications-list"></div>
+      <button class="add-btn" onclick="addMedication()"><span style="font-size:1.1rem;">+</span> Add a Medication</button>
+    </div>
+  </div>
+
+  <!-- PROVIDERS -->
+  <div class="section-card">
+    <div class="section-header"><h2>Primary Care Provider(s)</h2><span class="section-badge">Optional</span></div>
+    <div class="section-body">
+      <p class="section-note">If you have a doctor or specialist you'd like to keep, list them here. I'll do my best to find a plan that keeps them in-network.</p>
+      <div id="providers-list"></div>
+      <button class="add-btn" onclick="addProvider()"><span style="font-size:1.1rem;">+</span> Add a Provider</button>
+    </div>
+  </div>
+
+  <!-- ADDITIONAL INTERESTS -->
+  <div class="section-card">
+    <div class="section-header"><h2>Additional Coverage Interests</h2><span class="section-badge">Optional</span></div>
+    <div class="section-body">
+      <p class="section-note">Let me know if you'd like information on any of the following — I'm happy to help with more than just health coverage.</p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+        <label class="checkbox-row"><input type="checkbox" id="int_life"><span class="checkbox-box"></span><span class="checkbox-label">Life Insurance</span></label>
+        <label class="checkbox-row"><input type="checkbox" id="int_pc"><span class="checkbox-box"></span><span class="checkbox-label">Property &amp; Casualty (Home / Auto)</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMENTS -->
+  <div class="section-card">
+    <div class="section-header"><h2>Anything Else I Should Know?</h2><span class="section-badge">Optional</span></div>
+    <div class="section-body">
+      <p class="section-note">Feel free to share anything that might affect your coverage needs — a recent job loss, a move, a divorce, a new baby, a change in income, or anything else on your mind.</p>
+      <div class="field"><label>Additional Comments</label><textarea id="comments" rows="4" placeholder="e.g. I recently lost my job-based coverage, I just moved to Texas, I had a baby last month…" style="resize:vertical;"></textarea></div>
     </div>
   </div>
 
@@ -557,147 +255,335 @@
   <!-- THANK YOU -->
   <div class="thankyou" id="thankyou">
     <div class="check">✓</div>
-    <h2>You're all set!</h2>
-    <p>Your information has been sent to Amanda. She'll review your details and reach out with your personalized plan options shortly.<br><br>
-    In the meantime, feel free to call or text at <strong>(346) 577-4391</strong> if you have any questions.</p>
+    <h2>Step 1 Complete!</h2>
+    <p>Your intake information has been sent to Amanda. <strong>You have one more quick step</strong> — please complete your consent form so Amanda can compliantly run your quote.</p>
+    <a href="https://amandamotgo.github.io/amontgomery-consent/" target="_blank" style="display:block; margin-top:20px;">
+      <button class="btn-primary" style="max-width:360px; background:var(--gold); font-size:1rem;">→ Complete Your Consent Form Now</button>
+    </a>
+    <p style="font-size:0.82rem; color:var(--muted); margin-top:12px;">This is a required step before Amanda can search for your plan options. It only takes about 60 seconds.</p>
+    <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">
+      <p style="font-size:0.85rem; color:var(--muted);">Questions? Call or text Amanda at <strong>(346) 577-4391</strong></p>
+    </div>
   </div>
 
-  <!-- FOOTER -->
   <div class="footer">
-    <p>Amanda Montgomery · Licensed Health Insurance Broker · Texas</p>
-    <p><a href="tel:3465774391">(346) 577-4391</a> &nbsp;·&nbsp; <a href="mailto:amandamotgo@gmail.com">amandamotgo@gmail.com</a></p>
+    <p>Amanda Montgomery · Licensed Health Insurance Broker · Texas · NPN 21391594</p>
+    <p><a href="tel:3465774391">(346) 577-4391</a> &nbsp;·&nbsp; <a href="mailto:amandamotgo@gmail.com">amandamotgo@gmail.com</a> &nbsp;·&nbsp; <a href="https://amontgomery-insurance.square.site" target="_blank">amontgomery-insurance.square.site</a></p>
     <p style="margin-top:8px; font-size:0.75rem; color:#9eb0ae;">Your information is used solely to prepare your insurance quote and will never be shared or sold.</p>
   </div>
-
-</div><!-- /container -->
+</div>
 
 <script>
-let depCount = 0;
+let depCount = 0, medCount = 0, provCount = 0;
+let submittedData = {};
+
+function val(id) { const el = document.getElementById(id); return el ? (el.value.trim() || '—') : '—'; }
+function getRadio(name) { const s = document.querySelector(`input[name="${name}"]:checked`); return s ? s.value : 'Not answered'; }
 
 function addDependent() {
   depCount++;
-  const id = depCount;
-  const list = document.getElementById('dependents-list');
-  const div = document.createElement('div');
-  div.className = 'dependent-item';
-  div.id = 'dep-' + id;
-  div.innerHTML = `
-    <div class="dependent-label">Dependent ${id}</div>
-    <button class="remove-btn" onclick="removeDependent(${id})">Remove</button>
+  const id = depCount, div = document.createElement('div');
+  div.className = 'dependent-item'; div.id = 'dep-' + id;
+  div.innerHTML = `<div class="dependent-label">Dependent ${id}</div>
+    <button class="remove-btn" onclick="document.getElementById('dep-${id}').remove()">Remove</button>
     <div class="field-grid">
-      <div class="field full">
-        <label>Full Name</label>
-        <input type="text" id="d${id}_name" placeholder="First and last name">
-      </div>
-      <div class="field">
-        <label>Date of Birth</label>
-        <input type="date" id="d${id}_dob">
-      </div>
-      <div class="field">
-        <label>Sex</label>
-        <select id="d${id}_sex">
-          <option value="">Select…</option>
-          <option>Male</option>
-          <option>Female</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Relationship to You</label>
-        <select id="d${id}_rel">
-          <option value="">Select…</option>
-          <option>Child</option>
-          <option>Stepchild</option>
-          <option>Foster Child</option>
-          <option>Other</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Tobacco User?</label>
+      <div class="field full"><label>Full Name</label><input type="text" id="d${id}_name" placeholder="First and last name"></div>
+      <div class="field"><label>Date of Birth</label><input type="date" id="d${id}_dob"></div>
+      <div class="field"><label>Sex</label><select id="d${id}_sex"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
+      <div class="field"><label>Relationship to You</label><select id="d${id}_rel"><option value="">Select…</option><option>Child</option><option>Stepchild</option><option>Foster Child</option><option>Other</option></select></div>
+      <div class="field"><label>Tobacco User?</label>
         <div class="radio-group">
           <div class="radio-btn"><input type="radio" name="d${id}_tob" id="d${id}_tob_y" value="Yes"><label for="d${id}_tob_y">Yes</label></div>
           <div class="radio-btn"><input type="radio" name="d${id}_tob" id="d${id}_tob_n" value="No"><label for="d${id}_tob_n">No</label></div>
         </div>
       </div>
-    </div>
-  `;
-  list.appendChild(div);
+    </div>`;
+  document.getElementById('dependents-list').appendChild(div);
 }
 
-function removeDependent(id) {
-  const el = document.getElementById('dep-' + id);
-  if (el) el.remove();
+function addMedication() {
+  medCount++;
+  const id = medCount, div = document.createElement('div');
+  div.className = 'list-item'; div.id = 'med-' + id;
+  div.innerHTML = `<div class="list-item-label">Medication ${id}</div>
+    <button class="remove-btn" onclick="document.getElementById('med-${id}').remove()">Remove</button>
+    <div class="field-grid">
+      <div class="field full"><label>Medication Name</label><input type="text" id="med${id}_name" placeholder="e.g. Metformin, Lisinopril"></div>
+      <div class="field"><label>Dosage / Frequency</label><input type="text" id="med${id}_dose" placeholder="e.g. 500mg daily"></div>
+      <div class="field"><label>Monthly Out-of-Pocket Cost</label><input type="text" id="med${id}_cost" placeholder="e.g. $45/mo or unsure"></div>
+    </div>`;
+  document.getElementById('medications-list').appendChild(div);
 }
 
-function getRadio(name) {
-  const sel = document.querySelector(`input[name="${name}"]:checked`);
-  return sel ? sel.value : 'Not answered';
+function addProvider() {
+  provCount++;
+  const id = provCount, div = document.createElement('div');
+  div.className = 'list-item'; div.id = 'prov-' + id;
+  div.innerHTML = `<div class="list-item-label">Provider ${id}</div>
+    <button class="remove-btn" onclick="document.getElementById('prov-${id}').remove()">Remove</button>
+    <div class="field-grid">
+      <div class="field full"><label>Provider Name</label><input type="text" id="prov${id}_name" placeholder="e.g. Dr. Maria Lopez"></div>
+      <div class="field"><label>Specialty / Practice</label><input type="text" id="prov${id}_spec" placeholder="e.g. Family Medicine, Cardiology"></div>
+    </div>`;
+  document.getElementById('providers-list').appendChild(div);
 }
 
-function val(id) {
-  const el = document.getElementById(id);
-  return el ? (el.value.trim() || '—') : '—';
-}
-
-function submitForm() {
+async function submitForm() {
   const name = val('p_name');
-  if (name === '—') {
-    alert('Please enter the primary applicant\'s name before submitting.');
-    return;
+  if (name === '—') { alert("Please enter the primary applicant's name before submitting."); return; }
+
+  const data = buildData();
+  const btn = document.querySelector('#action-row .btn-primary');
+  btn.disabled = true; btn.textContent = 'Sending…';
+
+  try {
+    const response = await fetch('https://formspree.io/f/mqerwrqz', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (response.ok) {
+      document.getElementById('action-row').style.display = 'none';
+      document.querySelectorAll('.section-card, .intro-band').forEach(el => el.style.display = 'none');
+      document.getElementById('thankyou').style.display = 'block';
+      document.getElementById('thankyou').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      btn.disabled = false; btn.textContent = '✉ Send My Information to Amanda';
+      alert('Something went wrong. Please try again or call Amanda at (346) 577-4391.');
+    }
+  } catch (err) {
+    btn.disabled = false; btn.textContent = '✉ Send My Information to Amanda';
+    alert('Something went wrong. Please try again or call Amanda at (346) 577-4391.');
   }
+}
 
-  let body = `NEW CLIENT INTAKE — A. Montgomery Insurance\n`;
-  body += `${'='.repeat(48)}\n\n`;
+function goToConsent() {
+  const name = val('p_name');
+  if (name === '—') { alert("Please enter the primary applicant's name before continuing."); return; }
+  const coverageType = getRadio('p_coverage_type');
+  const isMedicare = coverageType === 'Medicare';
+  const dateStr = new Date().toLocaleDateString('en-US', { month:'2-digit', day:'2-digit', year:'numeric' });
+  document.getElementById('consent-date').value = dateStr;
+  const badge = document.getElementById('consent-type-badge');
+  badge.textContent = isMedicare ? 'Medicare Consent' : 'ACA / Marketplace Consent';
+  badge.style.background = isMedicare ? '#1a5276' : 'var(--teal)';
+  document.getElementById('consent-text-box').innerHTML = isMedicare ? `
+    <p>I, <strong style="color:var(--teal);">${name}</strong>, authorize <strong>Amanda Montgomery</strong> (Agent/Broker, NPN: 21391594) to act as my authorized representative in connection with my Medicare coverage.</p><br>
+    <p>By providing this consent, I authorize my Agent to:</p>
+    <ul style="margin:10px 0 10px 20px;">
+      <li>Access my Medicare information, including eligibility and enrollment status</li>
+      <li>Assist me in comparing and selecting Medicare Advantage, Medicare Supplement (Medigap), and/or Medicare Part D Prescription Drug Plans</li>
+      <li>Submit enrollment applications on my behalf</li>
+      <li>Communicate with Medicare and plan carriers regarding my coverage</li>
+      <li>Provide ongoing service, plan reviews, and enrollment assistance as needed</li>
+    </ul>
+    <p>I understand that my Agent is not affiliated with the federal Medicare program or CMS. I understand that my consent remains in effect until I revoke it, and I may revoke or modify this authorization at any time by contacting my Agent directly.</p><br>
+    <p><strong>Agent Name:</strong> Amanda Montgomery &nbsp;|&nbsp; <strong>NPN:</strong> 21391594 &nbsp;|&nbsp; <strong>Phone:</strong> (346) 577-4391</p>` : `
+    <p>I, <strong style="color:var(--teal);">${name}</strong>, give my permission to <strong>Amanda Montgomery</strong> ("Agent") to serve as the health insurance Agent or broker for myself and my entire household, if applicable, for purposes of enrollment in a Qualified Health Plan offered on the Federally Facilitated Marketplace or State Based Exchange (SBE).</p><br>
+    <p>By consenting to this agreement, I authorize the above-mentioned Agent to view and use the confidential information provided by me in writing, electronically, or by phone only for one or more of the following:</p>
+    <ul style="margin:10px 0 10px 20px;">
+      <li>Searching for an existing Marketplace or SBE application</li>
+      <li>Completing an application for eligibility and enrollment in a Marketplace or SBE Qualified Health Plan or other government insurance affordability programs, such as Medicaid and CHIP or advance tax credits to help pay for Marketplace or SBE premiums</li>
+      <li>Providing ongoing account maintenance and enrollment assistance, as necessary</li>
+      <li>Responding to inquiries from the Marketplace or SBE regarding my application</li>
+    </ul>
+    <p>I understand that the Agent will not use or share my personally identifiable information (PII) for any purposes other than those listed above. The Agent will ensure that my PII is kept private and safe when collecting, storing, and using my PII for the stated purposes above.</p><br>
+    <p>I understand that I do not have to share additional personal information about myself or my health with my Agent beyond what is required on the application for eligibility and enrollment purposes. I understand that my consent remains in effect until I revoke it, and I may revoke or modify my consent at any time by contacting my Agent.</p><br>
+    <p><strong>Agent Name:</strong> Amanda Montgomery &nbsp;|&nbsp; <strong>NPN:</strong> 21391594 &nbsp;|&nbsp; <strong>Phone:</strong> (346) 577-4391</p>`;
+  window._coverageType = coverageType;
+  document.querySelectorAll('.section-card, .intro-band, #action-row').forEach(el => el.style.display = 'none');
+  document.getElementById('consent-page').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
-  body += `PRIMARY APPLICANT\n${'-'.repeat(30)}\n`;
-  body += `Name:               ${val('p_name')}\n`;
-  body += `Date of Birth:      ${val('p_dob')}\n`;
-  body += `ZIP Code:           ${val('p_zip')}\n`;
-  body += `Sex:                ${val('p_sex')}\n`;
-  body += `Tobacco User:       ${getRadio('p_tobacco')}\n`;
-  body += `Pregnant:           ${getRadio('p_preg')}\n`;
-  body += `Parent <19:         ${getRadio('p_parent')}\n`;
-  body += `Other Coverage:     ${getRadio('p_other')}\n`;
-  body += `Household Members:  ${val('p_household')}\n`;
-  body += `2026 Income:        ${val('p_income')}\n\n`;
+function backToForm() {
+  document.getElementById('consent-page').style.display = 'none';
+  document.querySelectorAll('.section-card, .intro-band').forEach(el => el.style.display = 'block');
+  document.getElementById('action-row').style.display = 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
+function buildData() {
+  const data = {
+    'Primary - Name': val('p_name'), 'Primary - Date of Birth': val('p_dob'),
+    'Primary - ZIP Code': val('p_zip'), 'Primary - Email': val('p_email'),
+    'Primary - Phone': val('p_phone'), 'Primary - Preferred Contact': getRadio('p_contact'),
+    'Primary - Coverage Type': getRadio('p_coverage_type'), 'Primary - Sex': val('p_sex'),
+    'Primary - Tobacco User': getRadio('p_tobacco'), 'Primary - Pregnant': getRadio('p_preg'),
+    'Primary - Parent Under 19': getRadio('p_parent'), 'Primary - Other Coverage': getRadio('p_other'),
+    'Primary - Household Members': val('p_household'), 'Primary - Annual Income': val('p_income'),
+  };
   const sName = val('s_name');
   if (sName !== '—') {
-    body += `SPOUSE / PARTNER\n${'-'.repeat(30)}\n`;
-    body += `Name:           ${sName}\n`;
-    body += `Date of Birth:  ${val('s_dob')}\n`;
-    body += `Sex:            ${val('s_sex')}\n`;
-    body += `Tobacco User:   ${getRadio('s_tobacco')}\n`;
-    body += `Other Coverage: ${getRadio('s_other')}\n\n`;
+    data['Spouse - Name'] = sName; data['Spouse - Date of Birth'] = val('s_dob');
+    data['Spouse - Sex'] = val('s_sex'); data['Spouse - Tobacco User'] = getRadio('s_tobacco');
+    data['Spouse - Other Coverage'] = getRadio('s_other');
   }
+  document.querySelectorAll('.dependent-item').forEach((dep, i) => {
+    const num = dep.id.replace('dep-', ''), n = i + 1;
+    data[`Dependent ${n} - Name`] = val(`d${num}_name`);
+    data[`Dependent ${n} - Date of Birth`] = val(`d${num}_dob`);
+    data[`Dependent ${n} - Sex`] = val(`d${num}_sex`);
+    data[`Dependent ${n} - Relationship`] = val(`d${num}_rel`);
+    data[`Dependent ${n} - Tobacco User`] = getRadio(`d${num}_tob`);
+  });
+  document.querySelectorAll('[id^="med-"]').forEach((m, i) => {
+    const num = m.id.replace('med-', ''), n = i + 1;
+    const mname = document.getElementById(`med${num}_name`)?.value.trim();
+    if (mname) {
+      data[`Medication ${n} - Name`] = mname;
+      data[`Medication ${n} - Dosage`] = document.getElementById(`med${num}_dose`)?.value.trim() || '—';
+      data[`Medication ${n} - Monthly Cost`] = document.getElementById(`med${num}_cost`)?.value.trim() || '—';
+    }
+  });
+  document.querySelectorAll('[id^="prov-"]').forEach((p, i) => {
+    const num = p.id.replace('prov-', ''), n = i + 1;
+    const pname = document.getElementById(`prov${num}_name`)?.value.trim();
+    if (pname) {
+      data[`Provider ${n} - Name`] = pname;
+      data[`Provider ${n} - Specialty`] = document.getElementById(`prov${num}_spec`)?.value.trim() || '—';
+    }
+  });
+  const interests = [];
+  if (document.getElementById('int_life')?.checked) interests.push('Life Insurance');
+  if (document.getElementById('int_pc')?.checked) interests.push('Property & Casualty (Home / Auto)');
+  if (interests.length) data['Additional Interests'] = interests.join(', ');
+  const comments = document.getElementById('comments')?.value.trim();
+  if (comments) data['Additional Comments'] = comments;
+  return data;
+}
 
-  const deps = document.querySelectorAll('.dependent-item');
-  if (deps.length > 0) {
-    body += `DEPENDENTS\n${'-'.repeat(30)}\n`;
-    deps.forEach((dep, i) => {
-      const num = dep.id.replace('dep-', '');
-      const dname = val(`d${num}_name`);
-      body += `Dependent ${i+1}: ${dname}\n`;
-      body += `  DOB:          ${val(`d${num}_dob`)}\n`;
-      body += `  Sex:          ${val(`d${num}_sex`)}\n`;
-      body += `  Relationship: ${val(`d${num}_rel`)}\n`;
-      body += `  Tobacco:      ${getRadio(`d${num}_tob`)}\n`;
+async function submitAll() {
+  const sig = document.getElementById('consent-sig').value.trim();
+  const agreed = document.getElementById('consent-agree').checked;
+  if (!sig) { alert('Please type your full name as your electronic signature.'); return; }
+  if (!agreed) { alert('Please check the box to confirm you have read and agree to the consent terms.'); return; }
+  const data = buildData();
+  data['CONSENT - Electronic Signature'] = sig;
+  data['CONSENT - Date'] = document.getElementById('consent-date').value;
+  data['CONSENT - Agreed'] = 'Yes — client confirmed consent';
+  data['CONSENT - Coverage Type'] = window._coverageType || getRadio('p_coverage_type');
+  data['CONSENT - Agent Name'] = 'Amanda Montgomery';
+  data['CONSENT - Agent NPN'] = '21391594';
+  const btn = document.querySelector('#consent-action-row .btn-primary');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const response = await fetch('https://formspree.io/f/mqerwrqz', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
     });
-    body += '\n';
+    if (response.ok) {
+      submittedData = data;
+      document.getElementById('consent-page').style.display = 'none';
+      document.getElementById('thankyou').style.display = 'block';
+      document.getElementById('thankyou').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      btn.disabled = false; btn.textContent = '✉ Submit Intake & Consent to Amanda';
+      alert('Something went wrong. Please try again or call Amanda at (346) 577-4391.');
+    }
+  } catch (err) {
+    btn.disabled = false; btn.textContent = '✉ Submit Intake & Consent to Amanda';
+    alert('Something went wrong. Please try again or call Amanda at (346) 577-4391.');
   }
+}
 
-  body += `${'='.repeat(48)}\n`;
-  body += `Submitted via A. Montgomery Insurance Intake Form`;
+function generatePDF(data) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const teal = [44,74,71], gold = [184,131,42], muted = [107,126,124], black = [30,45,44];
+  const pageW = doc.internal.pageSize.getWidth(), margin = 50, colW = pageW - margin * 2;
+  let y = 0;
+  function checkPage(n) { if (y + n > doc.internal.pageSize.getHeight() - 50) { doc.addPage(); y = 50; } }
+  function secHead(t) {
+    checkPage(40); doc.setFillColor(...teal); doc.rect(margin, y, colW, 22, 'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(9.5); doc.setFont('helvetica','bold');
+    doc.text(t, margin+10, y+15); y += 30;
+  }
+  function fRow(label, value) {
+    if (!value || value === '—') return;
+    checkPage(20); doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(...muted);
+    doc.text(label+':', margin, y); doc.setFont('helvetica','normal'); doc.setTextColor(...black);
+    const lines = doc.splitTextToSize(String(value), colW-150);
+    doc.text(lines, margin+150, y); y += Math.max(lines.length*13, 16);
+  }
+  function divider() {
+    checkPage(10); doc.setDrawColor(220,228,227); doc.setLineWidth(0.5);
+    doc.line(margin, y, pageW-margin, y); y += 10;
+  }
+  // Header
+  doc.setFillColor(...teal); doc.rect(0,0,pageW,72,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(22); doc.setFont('helvetica','italic');
+  doc.text('Amanda Montgomery', pageW/2, 30, {align:'center'});
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(212,160,78);
+  doc.text('LICENSED HEALTH INSURANCE BROKER · TEXAS · NPN 21391594', pageW/2, 46, {align:'center'});
+  doc.setDrawColor(...gold); doc.setLineWidth(1); doc.line(pageW/2-25,54,pageW/2+25,54);
+  doc.setFontSize(9); doc.setTextColor(255,255,255);
+  doc.text('Client Intake & Consent Form', pageW/2, 66, {align:'center'});
+  y = 90;
+  doc.setFontSize(8); doc.setTextColor(...muted); doc.setFont('helvetica','normal');
+  doc.text(`Submitted: ${data['CONSENT - Date'] || new Date().toLocaleDateString('en-US')}`, pageW-margin, y, {align:'right'});
+  y += 22;
+  secHead('PRIMARY APPLICANT');
+  ['Name','Date of Birth','ZIP Code','Email','Phone','Preferred Contact','Coverage Type','Sex',
+   'Tobacco User','Pregnant','Parent Under 19','Other Coverage','Household Members','Annual Income']
+    .forEach(k => fRow(k, data[`Primary - ${k}`]));
+  y += 8;
+  if (data['Spouse - Name'] && data['Spouse - Name'] !== '—') {
+    secHead('SPOUSE / PARTNER');
+    ['Name','Date of Birth','Sex','Tobacco User','Other Coverage'].forEach(k => fRow(k, data[`Spouse - ${k}`]));
+    y += 8;
+  }
+  let di = 1;
+  while (data[`Dependent ${di} - Name`] && data[`Dependent ${di} - Name`] !== '—') {
+    secHead(`DEPENDENT ${di}`);
+    ['Name','Date of Birth','Sex','Relationship','Tobacco User'].forEach(k => fRow(k, data[`Dependent ${di} - ${k}`]));
+    y += 8; di++;
+  }
+  let mi = 1, hasMeds = false;
+  while (data[`Medication ${mi} - Name`]) {
+    if (!hasMeds) { secHead('CURRENT MEDICATIONS'); hasMeds = true; }
+    fRow(`Medication ${mi}`, `${data[`Medication ${mi} - Name`]} | ${data[`Medication ${mi} - Dosage`]||'—'} | Cost: ${data[`Medication ${mi} - Monthly Cost`]||'—'}`);
+    divider(); mi++;
+  }
+  let pi = 1, hasProvs = false;
+  while (data[`Provider ${pi} - Name`]) {
+    if (!hasProvs) { secHead('PRIMARY CARE PROVIDERS'); hasProvs = true; }
+    fRow(`Provider ${pi}`, `${data[`Provider ${pi} - Name`]} — ${data[`Provider ${pi} - Specialty`]||'—'}`);
+    pi++;
+  }
+  if (data['Additional Interests'] || data['Additional Comments']) {
+    secHead('ADDITIONAL INFORMATION');
+    fRow('Coverage Interests', data['Additional Interests']);
+    fRow('Comments', data['Additional Comments']);
+    y += 8;
+  }
+  // Consent
+  const isMedicare = data['CONSENT - Coverage Type'] === 'Medicare';
+  checkPage(160);
+  secHead(isMedicare ? 'MEDICARE AGENT CONSENT AUTHORIZATION' : 'ACA / MARKETPLACE AGENT CONSENT AUTHORIZATION');
+  const cText = isMedicare
+    ? `I, ${data['CONSENT - Electronic Signature']||''}, authorize Amanda Montgomery (Agent/Broker, NPN: 21391594) to act as my authorized representative in connection with my Medicare coverage. I authorize my Agent to: access my Medicare information including eligibility and enrollment status; assist me in comparing and selecting Medicare Advantage, Medicare Supplement (Medigap), and/or Medicare Part D Prescription Drug Plans; submit enrollment applications on my behalf; communicate with Medicare and plan carriers regarding my coverage; and provide ongoing service and enrollment assistance as needed. I understand that my Agent is not affiliated with the federal Medicare program or CMS. I understand that my consent remains in effect until I revoke it, and I may revoke or modify this authorization at any time by contacting my Agent.`
+    : `I, ${data['CONSENT - Electronic Signature']||''}, give my permission to Amanda Montgomery ("Agent") to serve as the health insurance Agent or broker for myself and my entire household, if applicable, for purposes of enrollment in a Qualified Health Plan offered on the Federally Facilitated Marketplace or State Based Exchange (SBE). By consenting to this agreement, I authorize the above-mentioned Agent to view and use the confidential information provided by me in writing, electronically, or by phone only for the following purposes: searching for an existing Marketplace or SBE application; completing an application for eligibility and enrollment in a Marketplace or SBE Qualified Health Plan or other government insurance affordability programs such as Medicaid, CHIP, or advance tax credits; providing ongoing account maintenance and enrollment assistance; and responding to inquiries from the Marketplace or SBE regarding my application. I understand that the Agent will not use or share my personally identifiable information (PII) for any purposes other than those listed above. I understand that my consent remains in effect until I revoke it, and I may revoke or modify my consent at any time by contacting my Agent.`;
+  doc.setFontSize(8); doc.setTextColor(...muted); doc.setFont('helvetica','normal');
+  const cLines = doc.splitTextToSize(cText, colW);
+  doc.text(cLines, margin, y); y += cLines.length*12+14;
+  fRow('Agent Name','Amanda Montgomery'); fRow('Agent NPN','21391594'); fRow('Agent Phone','(346) 577-4391');
+  y += 6; divider();
+  fRow('Electronic Signature', data['CONSENT - Electronic Signature']);
+  fRow('Date Signed', data['CONSENT - Date']);
+  fRow('Consent Agreed', data['CONSENT - Agreed']);
+  const fY = doc.internal.pageSize.getHeight()-28;
+  doc.setDrawColor(...teal); doc.setLineWidth(0.5); doc.line(margin,fY-6,pageW-margin,fY-6);
+  doc.setFontSize(7.5); doc.setTextColor(...muted);
+  doc.text('A. Montgomery Insurance · amandamotgo@gmail.com · (346) 577-4391 · amontgomery-insurance.square.site', pageW/2, fY, {align:'center'});
+  return doc;
+}
 
-  const subject = `New Client Intake — ${name}`;
-  const mailto = `mailto:amandamotgo@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  window.location.href = mailto;
-
-  // Show thank you
-  setTimeout(() => {
-    document.getElementById('action-row').style.display = 'none';
-    document.getElementById('thankyou').style.display = 'block';
-    document.getElementById('thankyou').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, 800);
+function downloadPDF() {
+  const doc = generatePDF(submittedData);
+  const name = (submittedData['Primary - Name']||'Client').replace(/\s+/g,'_');
+  doc.save(`${name}_Intake_Consent.pdf`);
 }
 </script>
 </body>
